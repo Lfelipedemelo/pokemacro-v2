@@ -20,9 +20,9 @@
 ;
 ;   Contagens (ver CONTADORES): MostrarContador(tipo, ms, time) mostra o
 ;   tempo que falta ("1,4s") na posição e no tamanho escolhidos para
-;   aquele tipo — "pausa" (pausa no combo da Rotação) ou "stun" (contagem
-;   do stun dos combos). Cada tipo tem a sua janela: as duas aparecem ao
-;   mesmo tempo. AlternarPreviewContador(tipo) mostra uma prévia
+;   aquele tipo — "pausa" (pausa no combo da Rotação), "stun" (contagem
+;   do stun dos combos) ou "moomoo" (cooldown do Moomoo Milk). Cada tipo
+;   tem a sua janela: todas aparecem ao mesmo tempo. AlternarPreviewContador(tipo) mostra uma prévia
 ;   arrastável para escolher a posição.
 ;
 ; Um aviso novo com outro ainda na tela reaproveita a janela (só redesenha
@@ -170,13 +170,22 @@ _HintFechar(seq) {
 ; 'descer' px para os dois não nascerem um sobre o outro) e o tamanho
 ; (chaveTam = true para COMPACTA). NORMAL = número grande; COMPACTA =
 ; número pequeno. O stun também tem um rótulo "STUN" acima do número no
-; NORMAL, e fica vermelho nos últimos 2 s (perigo).
+; NORMAL, e fica vermelho nos últimos 2 s (perigo). O Moomoo Milk conta em
+; segundos inteiros, mostra o número sobre o ícone do item no NORMAL e
+; termina com um "PRONTO" verde (ver macros\moomoo.ahk).
+;   amostra = texto mais largo da contagem (a janela não muda de largura)
+;   exemplo = texto da prévia arrastável
+;   icone   = PNG desenhado 3x sob o número no NORMAL ("" = nenhum)
 global CONTADORES := Map(
-    "pausa", { secao: "Rotacao", chavePos: "contagemPos", chaveTam: "contagemCompacta", cor: "STRIPE2", rotulo: "", descer: 0 },
-    "stun",  { secao: "Geral",   chavePos: "stunPos",     chaveTam: "stunCompacta",     cor: "ACCENT2", rotulo: "STUN", descer: 110 })
+    "pausa",  { secao: "Rotacao", chavePos: "contagemPos", chaveTam: "contagemCompacta", cor: "STRIPE2", rotulo: "", descer: 0,
+                amostra: "8,8s", exemplo: "1,4s", icone: "" },
+    "stun",   { secao: "Geral",   chavePos: "stunPos",     chaveTam: "stunCompacta",     cor: "ACCENT2", rotulo: "STUN", descer: 110,
+                amostra: "8,8s", exemplo: "1,4s", icone: "" },
+    "moomoo", { secao: "Geral",   chavePos: "moomooPos",   chaveTam: "moomooCompacta",   cor: "TEXT",    rotulo: "", descer: 220,
+                amostra: "88s",  exemplo: "18s",  icone: "icons\moomoo_milk.png" })
 global _contadorGui := Map()   ; tipo → janela da contagem
 global _contadorTmr := Map()   ; tipo → timer que fecha a contagem sozinho
-global _contadorSeq := Map("pausa", 0, "stun", 0)
+global _contadorSeq := Map("pausa", 0, "stun", 0, "moomoo", 0)
 
 ; { cx, cy, compacto, centro } do tipo. Uma posição salva fora de todos
 ; os monitores (ex.: monitor desconectado) volta ao padrão.
@@ -200,35 +209,104 @@ FormatarContagem(ms) {
     return StrReplace(Format("{:.1f}", Ceil(Max(0, ms) / 100) / 10), ".", ",") "s"
 }
 
-; Medidas: { w, h, fonte, rotuloH, radius }. A largura é a de "8,8s"
-; (não a do texto atual), para a janela não mudar de tamanho na contagem.
+; Segundos inteiros que faltam, arredondados para cima ("30s" … "1s").
+FormatarContagemInteira(ms) {
+    return Ceil(Max(0, ms) / 1000) "s"
+}
+
+global _CONTADOR_PRONTO := "PRONTO"
+
+; Medidas: { w, h, fonte, fonteP, rotuloH, radius, pad, iconeW, iconeH }.
+; A largura é a da amostra do tipo (não a do texto atual), para a janela
+; não mudar de tamanho na contagem. Tipo com ícone no NORMAL: a caixa é o
+; ícone ampliado 3x (+ margem), com o número por cima (fonte menor) e o
+; "PRONTO" menor ainda (fonteP), para caber na largura do ícone. No
+; COMPACTA o "PRONTO" usa fonteP para caber quase na largura do número.
 _ContadorMedidas(tipo, compacto) {
+    global _CONTADOR_PRONTO
     c := CONTADORES[tipo]
-    fonte := compacto ? 15 : 30
-    sz := Gdip_MeasureText("8,8s", fonte, true)
     rotuloH := (!compacto && c.rotulo != "") ? 14 : 0
+    if (!compacto && c.icone != "" && (pImg := Gdip_LoadImage(c.icone))) {
+        DllCall("gdiplus\GdipGetImageWidth",  "Ptr", pImg, "UInt*", &iw := 0)
+        DllCall("gdiplus\GdipGetImageHeight", "Ptr", pImg, "UInt*", &ih := 0)
+        pad := 10
+        return { w: iw * 3 + pad * 2, h: ih * 3 + 14 + rotuloH, fonte: 22, fonteP: 11, rotuloH: rotuloH,
+            radius: 14, pad: pad, iconeW: iw * 3, iconeH: ih * 3 }
+    }
+    fonte := compacto ? 15 : 30
+    fonteP := Round(fonte * 0.6)
+    sz := Gdip_MeasureText(c.amostra, fonte, true)
+    textoW := Ceil(sz[1])
+    if (c.icone != "")
+        textoW := Max(textoW, Ceil(Gdip_MeasureText(_CONTADOR_PRONTO, fonteP, true)[1]))
     pad := compacto ? 12 : 16
-    return { w: Ceil(sz[1]) + pad * 2, h: Ceil(sz[2]) + (compacto ? 14 : 12) + rotuloH,
-        fonte: fonte, rotuloH: rotuloH, radius: compacto ? 12 : 16 }
+    return { w: textoW + pad * 2, h: Ceil(sz[2]) + (compacto ? 14 : 12) + rotuloH, fonte: fonte, fonteP: fonteP,
+        rotuloH: rotuloH, radius: compacto ? 12 : 16, pad: pad, iconeW: 0, iconeH: 0 }
+}
+
+; Ícone pixel art ampliado sem suavizar (vizinho mais próximo), com o
+; brilho multiplicado por 'brilho' (1 = original, 0.5 = metade).
+_ContadorDesenharIcone(g, pImg, x, y, w, h, brilho) {
+    if (!pImg)
+        return
+    vals := [brilho,0,0,0,0, 0,brilho,0,0,0, 0,0,brilho,0,0, 0,0,0,1,0, 0,0,0,0,1]
+    mat := Buffer(25 * 4, 0)
+    for i, v in vals
+        NumPut("Float", v, mat, (i - 1) * 4)
+    DllCall("gdiplus\GdipCreateImageAttributes", "Ptr*", &ia := 0)
+    DllCall("gdiplus\GdipSetImageAttributesColorMatrix", "Ptr", ia, "Int", 0, "Int", 1, "Ptr", mat, "Ptr", 0, "Int", 0)
+    DllCall("gdiplus\GdipGetImageWidth",  "Ptr", pImg, "UInt*", &srcW := 0)
+    DllCall("gdiplus\GdipGetImageHeight", "Ptr", pImg, "UInt*", &srcH := 0)
+    DllCall("gdiplus\GdipSetInterpolationMode", "Ptr", g, "Int", 5)   ; NearestNeighbor
+    DllCall("gdiplus\GdipSetPixelOffsetMode", "Ptr", g, "Int", 4)     ; Half: pixels inteiros, sem meia borda
+    DllCall("gdiplus\GdipDrawImageRectRectI", "Ptr", g, "Ptr", pImg,
+        "Int", Round(x), "Int", Round(y), "Int", Round(w), "Int", Round(h),
+        "Int", 0, "Int", 0, "Int", srcW, "Int", srcH, "Int", 2, "Ptr", ia, "Ptr", 0, "Ptr", 0)   ; UnitPixel
+    DllCall("gdiplus\GdipSetPixelOffsetMode", "Ptr", g, "Int", 0)
+    DllCall("gdiplus\GdipSetInterpolationMode", "Ptr", g, "Int", 7)   ; volta ao HighQualityBicubic
+    DllCall("gdiplus\GdipDisposeImageAttributes", "Ptr", ia)
+}
+
+; Texto com contorno escuro (desenhado 8 vezes deslocado, depois por
+; cima) — legível sobre o ícone.
+_ContadorTextoContornado(g, text, fonte, argb, x, y, w, h) {
+    sombra := Gdip_Argb(230, "0x000000")
+    for d in [[-1.5, 0], [1.5, 0], [0, -1.5], [0, 1.5], [-1, -1], [1, -1], [-1, 1], [1, 1]]
+        Gdip_DrawText(g, text, fonte, true, sombra, x + d[1], y + d[2], w, h, true)
+    Gdip_DrawText(g, text, fonte, true, argb, x, y, w, h, true)
 }
 
 ; Desenha a contagem do tipo (texto já formatado) em 'g', canto superior
 ; esquerdo em (ox, oy). Usado pela janela, pela prévia e pelo gerador das
-; imagens da documentação.
-_ContadorDesenhar(g, tipo, text, m, perigo := false, ox := 0, oy := 0) {
+; imagens da documentação. pronto = troca o texto por "PRONTO" verde.
+_ContadorDesenhar(g, tipo, text, m, perigo := false, ox := 0, oy := 0, pronto := false) {
+    global _CONTADOR_PRONTO
     c := CONTADORES[tipo]
-    cor := perigo ? T()["DANGER"] : T()[c.cor]
+    cor := pronto ? T()["OK"] : perigo ? T()["DANGER"] : T()[c.cor]
     _HintMoldura(g, ox, oy, m.w, m.h, m.radius, cor)
     if (m.rotuloH)
         Gdip_DrawText(g, c.rotulo, 8, true, Gdip_Argb(255, cor), ox, oy + 7, m.w, m.rotuloH, true)
     ; 2px abaixo do centro, para compensar a faixa do topo
-    Gdip_DrawText(g, text, m.fonte, true, Gdip_Argb(255, cor), ox, oy + m.rotuloH + 2, m.w, m.h - m.rotuloH, true)
+    corpoY := oy + m.rotuloH + 2, corpoH := m.h - m.rotuloH
+    if (m.iconeW) {
+        ; número sobre o ícone escurecido (como o da Rotação na HUD); no
+        ; PRONTO o ícone volta ao brilho normal — "pode usar"
+        iy := corpoY + (corpoH - m.iconeH) / 2
+        _ContadorDesenharIcone(g, Gdip_LoadImage(c.icone), ox + m.pad, iy, m.iconeW, m.iconeH, pronto ? 1 : 0.5)
+        _ContadorTextoContornado(g, pronto ? _CONTADOR_PRONTO : text, pronto ? m.fonteP : m.fonte,
+            Gdip_Argb(255, cor), ox, corpoY, m.w, corpoH)
+        return
+    }
+    Gdip_DrawText(g, pronto ? _CONTADOR_PRONTO : text, pronto ? m.fonteP : m.fonte, true, Gdip_Argb(255, cor),
+        ox, corpoY, m.w, corpoH, true)
 }
 
 ; Mostra (ou atualiza) a contagem do tipo com 'ms' faltando; fecha sozinha
 ; depois de 'time' ms se ninguém atualizar nem fechar antes. Devolve um nº
 ; para FecharContador fechar só esta (uma mais nova do mesmo tipo fica).
-MostrarContador(tipo, ms, time, perigo := false) {
+; O texto é FormatarContagem(ms), ou FormatarContagemInteira(ms) para os
+; tipos com ícone (Moomoo Milk); pronto = mostra "PRONTO" verde.
+MostrarContador(tipo, ms, time, perigo := false, pronto := false) {
     global _contadorGui, _contadorTmr, _contadorSeq
     Gdip_EnsureStarted()
     if _contadorTmr.Has(tipo)
@@ -240,7 +318,8 @@ MostrarContador(tipo, ms, time, perigo := false) {
     if !_contadorGui.Has(tipo)
         _contadorGui[tipo] := _HintNovaJanela(true)
     canvas := Gdip_NewLayeredCanvas(m.w, m.h)
-    _ContadorDesenhar(canvas.pGraphics, tipo, FormatarContagem(ms), m, perigo)
+    texto := CONTADORES[tipo].icone != "" ? FormatarContagemInteira(ms) : FormatarContagem(ms)
+    _ContadorDesenhar(canvas.pGraphics, tipo, texto, m, perigo, 0, 0, pronto)
     Gdip_PresentLayeredCanvas(canvas, _contadorGui[tipo].Hwnd, Round(pos.cx - m.w / 2), Round(pos.cy - m.h / 2))
     Gdip_DestroyLayeredCanvas(canvas)
 
@@ -341,7 +420,7 @@ _ContadorPrevMedidas(tipo, compacto) {
 ; 'g'. Também usado pelo gerador das imagens.
 _ContadorPrevPintar(g, tipo, pm) {
     global _CONTADOR_PREV_LEGENDA
-    _ContadorDesenhar(g, tipo, "1,4s", pm.m, false, pm.avisoX, 0)
+    _ContadorDesenhar(g, tipo, CONTADORES[tipo].exemplo, pm.m, false, pm.avisoX, 0)
 
     ; contorno tracejado: deixa claro que é uma prévia que dá para mover
     pen := Gdip_Pen(Gdip_Argb(255, T()[CONTADORES[tipo].cor]), 1.5)

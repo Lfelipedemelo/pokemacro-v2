@@ -11,7 +11,7 @@ global configFile := A_ScriptDir "\config.ini"
 ; commit e crie uma Release no GitHub com a tag "v" + este número (ex.:
 ; v2.1.0) — é ela que o botão "Verificar atualizações" procura (ver
 ; lib\atualizacao.ahk).
-global VERSAO_APP := "2.8.0"
+global VERSAO_APP := "2.9.0"
 
 ; ─── Escala da interface (HUD + telas de configuração) ───────────────
 ; "pequeno" | "normal" | "grande" — "normal" preserva exatamente o
@@ -101,6 +101,7 @@ T() {
         "MUTED",   "0xa9b4c4",
         "SEP",     "0x1a2028",
         "DANGER",  "0xee1515",
+        "OK",      "0x3ecf6e",   ; verde do "PRONTO" (contagem do Moomoo Milk)
         "STRIPE1", "0x2f6fed",
         "STRIPE2", "0xffcb05",
         "STRIPE3", "0xee1515",

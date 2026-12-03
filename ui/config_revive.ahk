@@ -27,17 +27,17 @@ _DesenharConfigRevive(g, w, h, hoverId) {
 
     _GCfg_Field(g, boxes, "pos", pad, y, colW, "POSIÇÃO", "[ " cfg["x"] ", " cfg["y"] " ]",
         (*) => (CapturarPosicaoMouse("Revive", 0, "xRevive", "yRevive"), _GCfg_Redraw()), hoverId)
-    _GCfg_Field(g, boxes, "hkrevive", col2, y, colW, "HOTKEY REVIVE", StrUpper(cfg["teclaInputRevive"]),
+    _GCfg_CampoTecla(g, boxes, "hkrevive", col2, y, colW, "HOTKEY REVIVE", "Revive", "teclaInputRevive",
         (*) => (CapturarTecla("Revive", "teclaInputRevive", 0, "HOTKEY REVIVE"), _GCfg_Redraw()), hoverId)
     y += 44 + 8
 
     y += _GCfg_Slider(g, boxes, "delay", pad, y, w - pad*2, "DELAY ENTRE CLIQUES", cfg["delayRevive"],
         0, 300, 1, "ms", (v) => SalvarCfg("Revive", "delayRevive", v), hoverId) + 8
 
-    _GCfg_Field(g, boxes, "hkmacro", pad, y, colW, "TECLA DO MACRO", _ComboDisplay(cfg["teclaHotkey"]),
-        (*) => (CapturarTecla("Revive", "teclaHotkey", 0, "TECLA MACRO REVIVE"), _GCfg_Redraw()), hoverId)
-    _GCfg_Field(g, boxes, "toggle", col2, y, colW, "LIGAR/DESLIGAR", _ComboDisplay(cfg["toggleHotkeyRevive"]),
-        (*) => (CapturarCombo("Revive", "toggleHotkey", 0, "HOTKEY TOGGLE"), _GCfg_Redraw()), hoverId)
+    _GCfg_CampoTecla(g, boxes, "hkmacro", pad, y, colW, "TECLA DO MACRO", "Revive", "teclaHotkey",
+        (*) => (CapturarTecla("Revive", "teclaHotkey", 0, "TECLA MACRO REVIVE"), _GCfg_Redraw()), hoverId, "TECLA MACRO REVIVE")
+    _GCfg_CampoTecla(g, boxes, "toggle", col2, y, colW, "LIGAR/DESLIGAR", "Revive", "toggleHotkey",
+        (*) => (CapturarCombo("Revive", "toggleHotkey", 0, "HOTKEY TOGGLE"), _GCfg_Redraw()), hoverId, "HOTKEY TOGGLE")
     y += 44 + 8
 
     ; Detecção do pokémon fora (ícone do dedo da barra de habilidades):

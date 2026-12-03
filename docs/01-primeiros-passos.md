@@ -88,9 +88,9 @@ Todas as telas de configuração seguem o mesmo padrão. Exemplo com a tela do C
 - A tela pode ser **arrastada** clicando em qualquer área vazia dela, e reabre no mesmo lugar da última vez.
 - Se a tela for **mais alta que o monitor** (ex.: a da Rotação no 3 × 3 com um passo `E/R`, em telas de 1080p ou com o **Tamanho da Interface** em grande), ela abre com a altura que cabe e ganha uma **barra de rolagem** à direita: role com a **roda do mouse**, arraste a barra ou clique no trilho acima/abaixo dela. O cabeçalho (com o **×** e o **↺**) fica sempre à vista.
 
-Ao passar o mouse sobre um cartão clicável, ele clareia e o valor fica azul:
+Ao passar o mouse sobre um cartão clicável, ele clareia e o valor fica azul. Num cartão de tecla já definida, aparece também um **✕** no canto direito (ver [Limpando uma tecla](#limpando-uma-tecla)):
 
-<p align="center"><img src="img/config-combo-hover.png" width="340" alt="Cartão com destaque de hover"></p>
+<p align="center"><img src="img/config-combo-hover.png" width="340" alt="Cartão com destaque de hover e o ✕ de limpar"></p>
 
 ---
 
@@ -119,6 +119,16 @@ Sempre que clicar num cartão de tecla (ex.: **TECLA DO MACRO**):
 | <img src="img/hint-conflito.png" width="340" alt="Tecla já usada"> | Essa tecla já pertence a outro macro/hotkey. Escolha outra (exceção: os três combos podem compartilhar a mesma **Tecla do Macro**, já que só um fica ligado por vez) |
 | <img src="img/hint-proibido.png" width="400" alt="Clique esquerdo/direito proibido"> | Clique esquerdo/direito não podem virar tecla de macro — eles deixariam de funcionar no jogo |
 
+### Limpando uma tecla
+
+Para deixar um cartão de tecla **sem tecla nenhuma**, passe o mouse sobre ele e clique no **✕** do canto direito (o resto do cartão continua capturando uma tecla nova). A tecla é apagada na hora, sem pedir confirmação — para desfazer, é só capturar de novo:
+
+<p align="center"><img src="img/hint-limpa.png" width="300" alt="Aviso: tecla limpa"></p>
+
+- Cartão sem tecla mostra **`—`**.
+- Se for a tecla de um macro **ligado**, ele continua ligado, só não tem mais tecla para disparar. A tecla antiga volta a funcionar normalmente no jogo.
+- O ✕ existe em todos os cartões de tecla, **menos Botão Inicial e Botão Final** dos combos — sem eles o combo não tem o que enviar.
+
 ---
 
 ## 1.5 Capturando uma posição da tela
@@ -141,7 +151,7 @@ Cartões **POSIÇÃO** guardam um ponto da tela (coordenadas X, Y):
 
 ## 1.6 Resetando uma tela
 
-O botão **↺** vermelho no cabeçalho apaga **todas** as configurações daquele macro (volta tudo para `N/A`/padrão). Antes, a tela pede confirmação:
+O botão **↺** vermelho no cabeçalho apaga **todas** as configurações daquele macro (volta tudo para `—`/padrão). Antes, a tela pede confirmação:
 
 <p align="center"><img src="img/config-combo-reset.png" width="340" alt="Confirmação de reset"></p>
 

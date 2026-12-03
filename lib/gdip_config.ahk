@@ -1023,20 +1023,48 @@ _GCfg_ResetIconBtn(g, boxes, id, cx, cy, d, hovered, onClick) {
 ; Cartão "rótulo + valor clicável" — usado para teclas/posições
 ; capturadas (clicar em qualquer parte do cartão abre a captura).
 ; Devolve a altura ocupada (fixa).
-_GCfg_Field(g, boxes, id, x, y, w, label, valor, onClick, hoverId) {
+; onLimpar (opcional): com o mouse sobre o campo aparece um ✕ no canto
+; direito, que chama onLimpar em vez de onClick (ver _GCfg_CampoTecla).
+_GCfg_Field(g, boxes, id, x, y, w, label, valor, onClick, hoverId, onLimpar := 0) {
     ch := 44
-    hovered := (hoverId = id)
+    idX := id "_limpar"
+    hovered := (hoverId = id || hoverId = idX)
+    mostrarX := onLimpar && hovered
 
     cardBrush := Gdip_BrushSolid(Gdip_Argb(255, hovered ? T()["BG3"] : T()["BG2"]))
     Gdip_FillRoundRect(g, cardBrush, x, y, w, ch, 8)
     Gdip_DeleteBrush(cardBrush)
 
     Gdip_DrawText(g, label, 9, true, Gdip_Argb(255, T()["MUTED"]), x + 8, y + 5, w - 16, 14, false)
+    ; com o ✕ à mostra, o texto encolhe dos dois lados (continua centrado
+    ; sem passar por baixo do ✕)
+    recuo := mostrarX ? 22 : 8
     Gdip_DrawText(g, "▶ " valor, 10, true, Gdip_Argb(255, hovered ? T()["ACCENT"] : T()["TEXT"]),
-        x + 8, y + 21, w - 16, 18, true)
+        x + recuo, y + 21, w - recuo * 2, 18, true)
+
+    if (mostrarX) {
+        ; o box do ✕ vai antes do do campo: o hit-test pega o primeiro
+        xs := 18, xx := x + w - 6 - xs, xy := y + 21
+        hovX := (hoverId = idX)
+        br := Gdip_BrushSolid(Gdip_Argb(255, hovX ? T()["DANGER"] : T()["BG"]))
+        Gdip_FillRoundRect(g, br, xx, xy, xs, xs, 5)
+        Gdip_DeleteBrush(br)
+        Gdip_DrawText(g, "✕", 8, true, Gdip_Argb(255, hovX ? T()["TEXT"] : T()["MUTED"]), xx, xy + 1, xs, xs, true)
+        boxes.Push({ id: idX, x: xx, y: xy, w: xs, h: xs, onClick: onLimpar })
+    }
 
     boxes.Push({ id: id, x: x, y: y, w: w, h: ch, onClick: onClick })
     return ch
+}
+
+; Campo de uma tecla salva em (secao, chave): mostra a tecla ("—" se não
+; definida) e, quando há tecla, o ✕ de limpar ao passar o mouse (grava
+; "N/A" — ver LimparTecla). onCapturar = o que o clique no campo faz.
+_GCfg_CampoTecla(g, boxes, id, x, y, w, label, secao, chave, onCapturar, hoverId, rotuloAviso := "") {
+    tecla := CfgLer(secao, chave, "N/A")
+    limpar := (tecla = "" || tecla = "N/A") ? 0
+        : (*) => (LimparTecla(secao, chave, rotuloAviso != "" ? rotuloAviso : label), _GCfg_Redraw())
+    return _GCfg_Field(g, boxes, id, x, y, w, label, _ComboDisplay(tecla), onCapturar, hoverId, limpar)
 }
 
 ; Cartão de alternância entre 2 opções (pílula segmentada).

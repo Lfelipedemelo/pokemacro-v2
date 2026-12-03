@@ -33,6 +33,7 @@ TraySetIcon(A_ScriptDir "\icons\logo.png")
 #Include macros\cooldown.ahk
 #Include macros\combo_revive.ahk
 #Include macros\rotacao.ahk
+#Include macros\moomoo.ahk
 
 ; =====================================================
 ; INICIALIZAÇÃO

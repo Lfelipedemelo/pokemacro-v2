@@ -18,9 +18,14 @@ Opções **globais**, que valem para todos os macros. Para abrir: passe o mouse 
 | **6** | Full Attack | Tecla de Full Attack usada pelos combos |
 | **7** | Full Defense | Tecla de Full Defense usada pelos combos e pelo Cooldown |
 | **8** | Tecla Pokestop (Rotação) | Tecla de Pokestop do jogo, apertada pela Rotação nos passos com `STOP` |
-| **9** | Macros exibidos na interface | Mostra/esconde cada ícone da HUD |
-| **10** | Atualizações | Mostra a versão instalada; **VERIFICAR** procura uma versão nova |
-| **11** | Atualizar | Só fica clicável quando há versão nova — baixa, instala e reinicia |
+| **9** | Moomoo Milk: Mostrar na tela | Liga/desliga a contagem de 30 s do Moomoo Milk |
+| **10** | Moomoo Milk: Tecla do item | A tecla (ou combinação) que você usa no jogo para tomar o Moomoo Milk |
+| **11** | Moomoo Milk: Contagem | `NORMAL` (segundos sobre o ícone) ou `COMPACTA` (só os segundos) |
+| **12** | Moomoo Milk: Posição | Abre uma prévia para arrastar a contagem até onde você quiser |
+| **13** | Moomoo Milk: Aparecer nos últimos | Quanto tempo antes do fim a contagem aparece (1–30 s; 30 = o tempo todo) |
+| **14** | Macros exibidos na interface | Mostra/esconde cada ícone da HUD |
+| **15** | Atualizações | Mostra a versão instalada; **VERIFICAR** procura uma versão nova |
+| **16** | Atualizar | Só fica clicável quando há versão nova — baixa, instala e reinicia |
 
 ---
 
@@ -82,18 +87,39 @@ Clique em **TECLA POKESTOP (ROTAÇÃO)** (8) e aperte a tecla de Pokestop do jog
 
 É a **mesma** tecla do campo **Tecla Pokestop** da tela da Rotação: mudar em uma das telas muda na outra.
 
-### Passo 8 — Macros exibidos na interface
+### Passo 8 — Moomoo Milk (contagem do cooldown)
+
+O Moomoo Milk tem **30 segundos** de cooldown no jogo. Com esta opção, ao tomar o item aparece na tela quanto falta para poder usar de novo. Não é um macro: o app **não aperta nada**, só escuta a sua tecla.
+
+1. Em **TECLA DO ITEM** (10), clique e aperte a tecla que você usa no jogo para o Moomoo Milk (ex.: `V`). Aceita combinação com `Ctrl`/`Alt`/`Shift` (ex.: `Ctrl + V`) e os botões laterais do mouse. Se a tecla já for de algum macro, o app avisa e não salva.
+2. Em **MOSTRAR NA TELA** (9), deixe `SIM` (vem `NÃO` por padrão).
+3. Escolha o tamanho em **CONTAGEM** (11) e, em **POSIÇÃO** (12), arraste a prévia até o lugar que preferir (botão direito volta para o centro; clique de novo em **POSIÇÃO** ou feche a tela para terminar).
+4. *(Opcional)* Em **APARECER NOS ÚLTIMOS** (13), escolha quando a contagem aparece. Com `10 s`, por exemplo, ela conta os 30 segundos escondida e só surge na tela quando faltam 10. Em `30 s` (padrão) aparece o tempo todo.
+
+| NORMAL | COMPACTA | No fim |
+|:---:|:---:|:---:|
+| <img src="img/contagem-moomoo.png" width="90" alt="Contagem do Moomoo Milk no tamanho normal: 18s sobre o ícone escurecido"> | <img src="img/contagem-moomoo-compacta.png" width="60" alt="Contagem compacta, só 18s"> | <img src="img/contagem-moomoo-pronto.png" width="90" alt="PRONTO em verde sobre o ícone aceso"> |
+
+Como funciona:
+
+- A tecla **continua indo para o jogo** normalmente — o item é usado como sempre.
+- Só conta com o **jogo em foco**, e a combinação tem que ser **exata**: com `V` configurado, `Shift + V` não conta (no jogo pode ser outra coisa).
+- Apertar de novo **durante** os 30 segundos não faz nada, mesmo com a contagem ainda escondida (o jogo também não usa o item em cooldown).
+- Mostra os segundos inteiros (`30s` … `1s`) — no `NORMAL`, sobre o ícone escurecido. No fim, o ícone acende e pisca **PRONTO** em verde por 1 segundo, e some.
+- Funciona com os macros ligados ou não e com a HUD aberta ou fechada. A **Tecla de Pânico não apaga** a contagem — o cooldown continua valendo no jogo. Mudar **MOSTRAR NA TELA** para `NÃO` some com ela.
+
+### Passo 9 — Macros exibidos na interface
 
 Um cartão `SIM | NÃO` para cada macro. Com `NÃO`, o ícone some da HUD — útil para esconder macros que você não usa. É a mesma opção **Exibir no Mini Menu** que existe em cada tela de macro.
 
-### Passo 9 — Atualizações
+### Passo 10 — Atualizações
 
 Não precisa mais baixar a pasta inteira do GitHub a cada versão nova:
 
-1. Clique em **VERIFICAR** (10). O macro consulta o GitHub (leva um segundo ou dois) e a linha de cima do cartão mostra o resultado:
+1. Clique em **VERIFICAR** (15). O macro consulta o GitHub (leva um segundo ou dois) e a linha de cima do cartão mostra o resultado:
    - *"VERSÃO 2.0.0 · JÁ É A MAIS RECENTE"* — está tudo em dia;
    - *"NOVA VERSÃO 2.1.0 DISPONÍVEL!"* (em verde) — o botão **ATUALIZAR** acende.
-2. Clique em **ATUALIZAR** (11). O macro baixa a versão nova, troca os arquivos e **reinicia sozinho**. Ao voltar, aparece o aviso *"Atualizado para a versão 2.1.0"*.
+2. Clique em **ATUALIZAR** (16). O macro baixa a versão nova, troca os arquivos e **reinicia sozinho**. Ao voltar, aparece o aviso *"Atualizado para a versão 2.1.0"*.
 
 <p align="center"><img src="img/config-geral-atualizacao.png" width="340" alt="Cartão de atualizações com versão nova encontrada e o botão ATUALIZAR liberado"></p>
 

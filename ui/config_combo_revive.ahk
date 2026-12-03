@@ -25,16 +25,17 @@ _DesenharConfigComboRevive(g, w, h, hoverId) {
     col2 := pad + colW + 10
     y := hH + 10
 
-    _GCfg_Field(g, boxes, "inicial", pad, y, colW, "BOTÃO INICIAL", cfg["teclaInicial"],
+    ; Botões inicial/final: sem ✕ de limpar — sem eles o combo não envia nada.
+    _GCfg_Field(g, boxes, "inicial", pad, y, colW, "BOTÃO INICIAL", _ComboDisplay(cfg["teclaInicial"]),
         (*) => (CapturarTecla("comboRevive", "teclaInicial", 0, "BOTÃO INICIAL"), _GCfg_Redraw()), hoverId)
-    _GCfg_Field(g, boxes, "final", col2, y, colW, "BOTÃO FINAL", cfg["teclaFinal"],
+    _GCfg_Field(g, boxes, "final", col2, y, colW, "BOTÃO FINAL", _ComboDisplay(cfg["teclaFinal"]),
         (*) => (CapturarTecla("comboRevive", "teclaFinal", 0, "BOTÃO FINAL"), _GCfg_Redraw()), hoverId)
     y += 44 + 8
 
-    _GCfg_Field(g, boxes, "hkmacro", pad, y, colW, "TECLA DO MACRO", _ComboDisplay(cfg["teclaHotkey"]),
-        (*) => (CapturarTecla("comboRevive", "teclaHotkey", 0, "TECLA MACRO"), _GCfg_Redraw()), hoverId)
-    _GCfg_Field(g, boxes, "toggle", col2, y, colW, "LIGAR/DESLIGAR", _ComboDisplay(cfg["toggleHotkey"]),
-        (*) => (CapturarCombo("comboRevive", "toggleHotkey", 0, "HOTKEY TOGGLE"), _GCfg_Redraw()), hoverId)
+    _GCfg_CampoTecla(g, boxes, "hkmacro", pad, y, colW, "TECLA DO MACRO", "comboRevive", "teclaHotkey",
+        (*) => (CapturarTecla("comboRevive", "teclaHotkey", 0, "TECLA MACRO"), _GCfg_Redraw()), hoverId, "TECLA MACRO")
+    _GCfg_CampoTecla(g, boxes, "toggle", col2, y, colW, "LIGAR/DESLIGAR", "comboRevive", "toggleHotkey",
+        (*) => (CapturarCombo("comboRevive", "toggleHotkey", 0, "HOTKEY TOGGLE"), _GCfg_Redraw()), hoverId, "HOTKEY TOGGLE")
     y += 44 + 8
 
     usaAtk := cfg["usarFullAtk"] = "true"

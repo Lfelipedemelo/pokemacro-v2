@@ -45,6 +45,17 @@ _SalvarTeclaCapturada(secao, chave, tecla, label) {
     return true
 }
 
+; Volta a tecla (secao, chave) para "não definida" ("N/A", o mesmo valor
+; de quem nunca configurou — os macros já pulam a tecla nesse caso). Se for
+; uma hotkey, re-registra todas: a tecla antiga volta a chegar ao jogo.
+; Um macro ligado continua ligado, só fica sem tecla para disparar.
+LimparTecla(secao, chave, label) {
+    SalvarCfg(secao, chave, "N/A")
+    if HotkeySlotExiste(secao, chave)
+        AtualizarHotkeyCombo()
+    ShowHint(label ": LIMPA", 1300, "info")
+}
+
 ; Os dois botões do combo estão definidos e o inicial vem depois do final?
 _BotoesComboInvertidos(secao) {
     ini := RegExReplace(CfgLer(secao, "teclaInicial", ""), "\D", "")
@@ -276,6 +287,8 @@ _NormalizarTecla(k) {
 ; "^+y" → "CTRL + SHIFT + Y". A tecla precisa sobrar depois do prefixo,
 ; então uma tecla que seja o próprio "^" não é confundida com Ctrl.
 _ComboDisplay(tecla) {
+    if (tecla = "" || tecla = "N/A")
+        return "—"   ; não definida
     if !RegExMatch(tecla, "^([\^!+]*)(.+)$", &m)
         return StrUpper(tecla)
     txt := ""

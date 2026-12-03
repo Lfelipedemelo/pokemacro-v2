@@ -116,6 +116,7 @@ _HotkeySlots() {
     }
     slots.Push({ secao: "Rotacao", chave: "teclaReiniciar", tipo: "reiniciar", macro: "rotacao", label: "ROTAÇÃO (REINICIAR)" })
     slots.Push({ secao: "Geral", chave: "teclaPanico", tipo: "panico", macro: "", label: "TECLA DE PÂNICO" })
+    slots.Push({ secao: "Geral", chave: "teclaMoomoo", tipo: "moomoo", macro: "", label: "MOOMOO MILK" })
     return slots
 }
 
@@ -180,13 +181,14 @@ _TeclaExec(nome) {
 AtualizarHotkeyCombo() {
     global MACROS_INFO
     static registradas := []
-    static critExec := 0, critJogo := 0
+    static critExec := 0, critJogo := 0, critMoomoo := 0
 
     if !critExec {
         critExec := Map()
         for nome, info in MACROS_INFO
             critExec[nome] := _CriterioExec.Bind(nome)
         critJogo := (*) => JogoAtivo()
+        critMoomoo := _CriterioMoomoo
     }
 
     for r in registradas {
@@ -204,6 +206,11 @@ AtualizarHotkeyCombo() {
     ; de executar) — desligada, a tecla volta a chegar ao jogo.
     pedidos.Push({ chave: _MontarChaveHk(CfgLer("Rotacao", "teclaReiniciar", "")), crit: critExec["rotacao"], cb: (*) => ReiniciarRotacao(true) })
     pedidos.Push({ chave: _MontarChaveHk(CfgLer("Geral", "teclaPanico", "")), crit: critJogo, cb: (*) => (DesligarTodosMacros(), StunParar()) })   ; pânico também some com a contagem do stun
+    ; Moomoo Milk: "~" deixa a tecla chegar ao jogo (o app só escuta) e,
+    ; sem "*", a combinação tem que bater exata — V não dispara com Shift+V.
+    teclaMoomoo := CfgLer("Geral", "teclaMoomoo", "")
+    if (teclaMoomoo != "" && teclaMoomoo != "N/A")
+        pedidos.Push({ chave: "~" teclaMoomoo, crit: critMoomoo, cb: MoomooUsado })
 
     for p in pedidos {
         if (p.chave = "")

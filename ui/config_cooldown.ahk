@@ -25,10 +25,10 @@ _DesenharConfigCooldown(g, w, h, hoverId) {
     col2 := pad + colW + 10
     y := hH + 10
 
-    _GCfg_Field(g, boxes, "hkcd", pad, y, colW, "HOTKEY COOLDOWN", _ComboDisplay(cfg["hotkeyCooldown"]),
+    _GCfg_CampoTecla(g, boxes, "hkcd", pad, y, colW, "HOTKEY COOLDOWN", "Cooldown", "hotkeyCooldown",
         (*) => (CapturarTecla("Cooldown", "hotkeyCooldown", 0, "HOTKEY COOLDOWN"), _GCfg_Redraw()), hoverId)
-    _GCfg_Field(g, boxes, "toggle", col2, y, colW, "LIGAR/DESLIGAR", _ComboDisplay(cfg["toggleHotkeyCooldown"]),
-        (*) => (CapturarCombo("Cooldown", "toggleHotkey", 0, "HOTKEY TOGGLE"), _GCfg_Redraw()), hoverId)
+    _GCfg_CampoTecla(g, boxes, "toggle", col2, y, colW, "LIGAR/DESLIGAR", "Cooldown", "toggleHotkey",
+        (*) => (CapturarCombo("Cooldown", "toggleHotkey", 0, "HOTKEY TOGGLE"), _GCfg_Redraw()), hoverId, "HOTKEY TOGGLE")
     y += 44 + 8
 
     _GCfg_Segmented(g, boxes, "pkm", pad, y, w - pad*2, "POKÉMON INICIAL", ["1", "2", "3", "4"],

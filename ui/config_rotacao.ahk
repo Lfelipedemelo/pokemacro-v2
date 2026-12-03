@@ -41,20 +41,20 @@ _DesenharConfigRotacao(g, w, h, hoverId) {
     col2 := pad + colW + 10
     y := hH + 10
 
-    _GCfg_Field(g, boxes, "hkmacro", pad, y, colW, "TECLA MACRO", _ComboDisplay(CfgLer("Rotacao", "teclaHotkey", "N/A")),
-        (*) => (CapturarTecla("Rotacao", "teclaHotkey", 0, "TECLA ROTAÇÃO"), _GCfg_Redraw()), hoverId)
-    _GCfg_Field(g, boxes, "toggle", col2, y, colW, "LIGAR/DESLIGAR", _ComboDisplay(CfgLer("Rotacao", "toggleHotkey", "N/A")),
-        (*) => (CapturarCombo("Rotacao", "toggleHotkey", 0, "HOTKEY TOGGLE"), _GCfg_Redraw()), hoverId)
+    _GCfg_CampoTecla(g, boxes, "hkmacro", pad, y, colW, "TECLA MACRO", "Rotacao", "teclaHotkey",
+        (*) => (CapturarTecla("Rotacao", "teclaHotkey", 0, "TECLA ROTAÇÃO"), _GCfg_Redraw()), hoverId, "TECLA ROTAÇÃO")
+    _GCfg_CampoTecla(g, boxes, "toggle", col2, y, colW, "LIGAR/DESLIGAR", "Rotacao", "toggleHotkey",
+        (*) => (CapturarCombo("Rotacao", "toggleHotkey", 0, "HOTKEY TOGGLE"), _GCfg_Redraw()), hoverId, "HOTKEY TOGGLE")
     y += 44 + 8
 
     ; Volta ao início da rotação no meio do jogo (ex.: se a ordem real
     ; dos pokémons saiu do compasso da HUD).
-    _GCfg_Field(g, boxes, "reiniciar", pad, y, colW, "TECLA REINICIAR", _ComboDisplay(CfgLer("Rotacao", "teclaReiniciar", "N/A")),
-        (*) => (CapturarCombo("Rotacao", "teclaReiniciar", 0, "REINICIAR ROTAÇÃO"), _GCfg_Redraw()), hoverId)
+    _GCfg_CampoTecla(g, boxes, "reiniciar", pad, y, colW, "TECLA REINICIAR", "Rotacao", "teclaReiniciar",
+        (*) => (CapturarCombo("Rotacao", "teclaReiniciar", 0, "REINICIAR ROTAÇÃO"), _GCfg_Redraw()), hoverId, "REINICIAR ROTAÇÃO")
     ; Tecla Pokestop do jogo: global ([Geral]), a mesma da tela de
     ; Configurações Gerais — usada nos passos com STOP ligado.
-    _GCfg_Field(g, boxes, "pokestop", col2, y, colW, "TECLA POKESTOP", StrUpper(GetTeclaPokestop()),
-        (*) => (CapturarTecla("Geral", "teclaPokestop", 0, "POKESTOP"), _GCfg_Redraw()), hoverId)
+    _GCfg_CampoTecla(g, boxes, "pokestop", col2, y, colW, "TECLA POKESTOP", "Geral", "teclaPokestop",
+        (*) => (CapturarTecla("Geral", "teclaPokestop", 0, "POKESTOP"), _GCfg_Redraw()), hoverId, "POKESTOP")
     y += 44 + 8
 
     ; Formato: 2 rotações de 4 pokémons ou 3 de 3. Muda a quantidade de
@@ -125,8 +125,8 @@ _DesenharConfigRotacao(g, w, h, hoverId) {
     if RotacaoTemItem() {
         ; Aceita Ctrl/Alt/Shift e botão direito (comMods): é comum o
         ; elixir estar num atalho como Ctrl + botão do mouse no jogo.
-        _GCfg_Field(g, boxes, "elixir", pad, y, colW, "TECLA ELIXIR", _ComboDisplay(CfgLer("Rotacao", "teclaElixir", "N/A")),
-            (*) => (CapturarTecla("Rotacao", "teclaElixir", 0, "ELIXIR DE ATAQUE", true), _GCfg_Redraw()), hoverId)
+        _GCfg_CampoTecla(g, boxes, "elixir", pad, y, colW, "TECLA ELIXIR", "Rotacao", "teclaElixir",
+            (*) => (CapturarTecla("Rotacao", "teclaElixir", 0, "ELIXIR DE ATAQUE", true), _GCfg_Redraw()), hoverId, "ELIXIR DE ATAQUE")
         _GCfg_Toggle(g, boxes, "elixirModo", col2, y, colW, "ELIXIR", "MACRO", "MÃO", RotacaoElixirPeloMacro(),
             (*) => SalvarCfg("Rotacao", "elixirModo", "macro"),
             (*) => SalvarCfg("Rotacao", "elixirModo", "mao"), hoverId)

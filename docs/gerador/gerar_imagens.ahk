@@ -40,6 +40,7 @@ SetWorkingDir(A_ScriptDir)
 #Include ..\..\macros\cooldown.ahk
 #Include ..\..\macros\combo_revive.ahk
 #Include ..\..\macros\rotacao.ahk
+#Include ..\..\macros\moomoo.ahk
 
 ; ── Config de demonstração (cópia temporária — nunca o config.ini real) ──
 FileCopy(A_ScriptDir "\demo.ini", A_ScriptDir "\demo_run.ini", true)
@@ -150,15 +151,15 @@ RenderHint(nome, text, kind) {
     Gdip_DestroyLayeredCanvas(canvas)
 }
 
-; Contagem (lib\hint.ahk: _ContadorDesenhar) do tipo "pausa" ou "stun".
-RenderContador(nome, tipo, text, compacto, perigo := false) {
+; Contagem (lib\hint.ahk: _ContadorDesenhar) do tipo "pausa", "stun" ou "moomoo".
+RenderContador(nome, tipo, text, compacto, perigo := false, pronto := false) {
     global OUT
     m := _ContadorMedidas(tipo, compacto)
     k := 1.25
     canvas := Gdip_NewLayeredCanvas(Ceil(m.w * k), Ceil(m.h * k))
     g := canvas.pGraphics
     Gdip_ScaleTransform(g, k, k)
-    _ContadorDesenhar(g, tipo, text, m, perigo)
+    _ContadorDesenhar(g, tipo, text, m, perigo, 0, 0, pronto)
     SalvarPng(canvas.pBitmap, OUT "\" nome ".png")
     Gdip_DestroyLayeredCanvas(canvas)
 }
@@ -291,13 +292,14 @@ RenderCfg("config-rotacao-vez", 288, AlturaConfigRotacao(), _DesenharConfigRotac
     { botao: "atual3", hover: "sel_2" })
 SalvarCfg("Rotacao", "formato", "2x4")
 
-RenderCfg("config-geral", 288, 558, _DesenharConfigGeral,
+RenderCfg("config-geral", 288, 734, _DesenharConfigGeral,
     [[1, "prefF_a"], [2, "legado_a"], [3, "escala_1"], [4, "orient_a"], [5, "panico"], [6, "fa"], [7, "fd"], [8, "pokestop"],
-     [9, "vis_comboPrincipal_a"], [10, 267, 507]])
+     [9, "moomoo_a"], [10, "moomooTecla"], [11, "moomooTam_a"], [12, "moomooPos"], [13, "moomooMostrar"],
+     [14, "vis_comboPrincipal_a"], [15, 267, 683]])
 
 ; Cartão de atualização depois de achar uma versão nova (ATUALIZAR liberado)
 _atualiz.nova := "2.1.0", _atualiz.estado := "disponivel"
-RenderCfg("config-geral-atualizacao", 288, 558, _DesenharConfigGeral, [[11, 267, 519]])
+RenderCfg("config-geral-atualizacao", 288, 734, _DesenharConfigGeral, [[16, 267, 695]])
 _atualiz.nova := "", _atualiz.estado := "ocioso"
 
 ; hover num campo, para mostrar o destaque
@@ -329,6 +331,7 @@ RenderHint("hint-conflito", "XBUTTON1 já é usada em REVIVE", "danger")
 RenderHint("hint-posicao", "Clique no local desejado (ESC cancela)", "info")
 RenderHint("hint-posicao-salva", "Posição salva: 412, 688", "success")
 RenderHint("hint-cancelado", "Cancelado", "warn")
+RenderHint("hint-limpa", "TECLA MACRO: LIMPA", "info")
 RenderHint("hint-dedo", "Com o pokémon FORA, clique no centro do ícone do dedo (ESC cancela)", "info")
 RenderHint("hint-dedo-afaste", "Agora afaste o mouse do ícone", "info")
 RenderHint("hint-dedo-ok", "Ícone do dedo capturado!", "success")
@@ -345,6 +348,9 @@ RenderContador("contagem-stun-fim", "stun", "1,6s", false, true)
 RenderPreviewContador("contagem-previa", "pausa", false)
 RenderPreviewContador("contagem-previa-compacta", "pausa", true)
 RenderPreviewContador("contagem-previa-stun", "stun", false)
+RenderContador("contagem-moomoo", "moomoo", "18s", false)
+RenderContador("contagem-moomoo-compacta", "moomoo", "18s", true)
+RenderContador("contagem-moomoo-pronto", "moomoo", "", false, false, true)
 
 FileDelete(A_ScriptDir "\demo_run.ini")
 ExitApp()

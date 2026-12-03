@@ -33,7 +33,7 @@ Tutoriais ilustrados de como configurar e usar cada função, tela por tela:
 | 4 | [Combo Revive](docs/04-combo-revive.md) | Reviver e já soltar um combo |
 | 5 | [Cooldown](docs/05-cooldown.md) | Rotação de pokémons com `Ctrl + N` e tempos por posição |
 | 6 | [Rotação](docs/06-rotacao.md) | Uma tecla que troca de pokémon numa ordem salva (e, se quiser, aperta o Pokestop e solta um combo logo depois — com pausa no meio para mover o pokémon e contagem do stun —, e alterna Elixir de Ataque / Revive), com o próximo `Ctrl + N` na HUD |
-| 7 | [Configurações Gerais](docs/07-configuracoes-gerais.md) | Prefixo F, Modo Legado, tamanho, HUD vertical, Tecla de Pânico, Full Attack/Defense, Tecla Pokestop, atualizações |
+| 7 | [Configurações Gerais](docs/07-configuracoes-gerais.md) | Prefixo F, Modo Legado, tamanho, HUD vertical, Tecla de Pânico, Full Attack/Defense, Tecla Pokestop, contagem do Moomoo Milk, atualizações |
 
 <p align="center"><img src="docs/img/hud-hover.png" width="480" alt="HUD do PokéMacro"></p>
 
@@ -437,7 +437,25 @@ Tecla de Pokestop do jogo. A **Rotação** a aperta logo depois de soltar o pok�
 
 ---
 
-### 7. Atualizações
+### 7. Moomoo Milk (contagem do cooldown)
+
+Mostra na tela a contagem de **30 segundos** do cooldown do Moomoo Milk, a partir do momento em que você aperta a tecla do item no jogo.
+
+| Opção | Descrição |
+|-------|-----------|
+| **Mostrar na tela** | `SIM` liga a contagem (padrão `NÃO`) |
+| **Tecla do item** | A tecla que você usa no jogo para o Moomoo Milk (ex.: `V`, `Ctrl + V`, botão lateral do mouse). Não pode ser a mesma de um macro |
+| **Contagem** | `NORMAL` (segundos sobre o ícone do item) ou `COMPACTA` (só os segundos) |
+| **Posição** | Abre uma prévia para arrastar a contagem; botão direito volta para o centro |
+| **Aparecer nos últimos** | 1–30 s (padrão 30 = o tempo todo). Com `10 s`, a contagem roda os 30 s escondida e só aparece quando faltam 10 |
+
+- O app **não envia nada**: a tecla continua chegando ao jogo, ele só escuta. Só conta com o jogo em foco, e a combinação tem que ser exata (`V` não conta `Shift + V`).
+- Apertar de novo durante a contagem não faz nada. No fim, pisca **PRONTO** em verde e some.
+- Funciona com os macros ligados ou não; a Tecla de Pânico não apaga a contagem.
+
+---
+
+### 8. Atualizações
 
 Cartão no fim da tela, com a versão instalada e dois botões:
 
@@ -445,7 +463,7 @@ Cartão no fim da tela, com a versão instalada e dois botões:
 - **ATUALIZAR** — fica apagado até a verificação achar uma versão nova. Ao clicar, baixa a versão, substitui os arquivos e reinicia o macro sozinho. Seu `config.ini` e o `revive_dedo.bmp` são mantidos.
 - Cada tentativa fica registrada em **`atualizacao.log`**, na pasta do macro. Se der erro, mande esse arquivo: ele mostra onde e por que falhou.
 
-Detalhes e mensagens de erro: [guia de Configurações Gerais](docs/07-configuracoes-gerais.md#passo-9--atualizações).
+Detalhes e mensagens de erro: [guia de Configurações Gerais](docs/07-configuracoes-gerais.md#passo-10--atualizações).
 
 ---
 
@@ -475,7 +493,8 @@ Ao pressionar **▶ DEFINIR** em qualquer campo de tecla, o sistema aguarda voc�
 
 O sistema possui proteção avançada contra conflito de hotkeys:
 
-- **Tecla já usada:** ao definir uma hotkey (tecla do macro, ligar/desligar, reiniciar rotação ou pânico) que já pertence a outra, o sistema avisa e não salva. A única exceção é a tecla do macro dos três combos e do Revive, que pode ser a mesma — macros com a mesma tecla não ficam ligados juntos (ligar um desliga o outro).
+- **Tecla já usada:** ao definir uma hotkey (tecla do macro, ligar/desligar, reiniciar rotação, pânico ou Moomoo Milk) que já pertence a outra, o sistema avisa e não salva. A única exceção é a tecla do macro dos três combos e do Revive, que pode ser a mesma — macros com a mesma tecla não ficam ligados juntos (ligar um desliga o outro).
+- **Limpar uma tecla:** passe o mouse sobre o cartão de uma tecla definida e clique no **✕** do canto direito — ela volta a `—` (sem tecla) na hora, e a tecla antiga volta a chegar normal ao jogo. Vale para todos os cartões de tecla, menos Botão Inicial/Final dos combos.
 - **Mesma tecla no macro e no jogo:** Se a Tecla do Macro for a mesma que uma ação do jogo (ex: `F3` é hotkey e primeira habilidade do combo), o sistema usa supressão de input — a tecla não é enviada ao jogo duas vezes.
 - **Re-entrada bloqueada:** Enquanto um combo está em execução, apertar a tecla de qualquer combo é ignorado — não interrompe nem inicia outro combo por cima.
 - **Revive e Rotação interrompem o Combo:** Pressionar a tecla do Revive, do Combo Revive ou da Rotação durante a execução de um combo **interrompe o combo imediatamente** e executa o revive / a troca de pokémon.
@@ -484,7 +503,7 @@ O sistema possui proteção avançada contra conflito de hotkeys:
 ### Botão Reset (↺)
 
 Cada tela de configuração possui um botão **↺** vermelho no canto superior direito.  
-Ao confirmar, **apaga todas as configurações** daquele macro e retorna tudo para `N/A`.
+Ao confirmar, **apaga todas as configurações** daquele macro e retorna tudo para `—` (sem tecla)/padrão.
 
 > Use com cuidado — esta ação não pode ser desfeita.
 
@@ -496,7 +515,7 @@ Ao confirmar, **apaga todas as configurações** daquele macro e retorna tudo pa
 
 1. Verifique se o macro está **ativado** (ícone com anel/brilho de destaque na barra da HUD).
 2. Verifique se a janela do jogo está em **foco** (em primeiro plano).
-3. Verifique se a **Tecla do Macro** está configurada (não deve estar como `N/A`).
+3. Verifique se a **Tecla do Macro** está configurada (não deve estar como `—`).
 4. Verifique se o processo do jogo é `pxgme.exe` — o sistema monitora especificamente este processo.
 5. Se o jogo roda **como administrador**, o macro também precisa rodar assim (o Windows bloqueia as teclas enviadas por um programa sem privilégio). O macro detecta isso sozinho e oferece reiniciar como administrador.
 

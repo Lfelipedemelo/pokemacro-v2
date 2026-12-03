@@ -18,8 +18,9 @@ GetHudOrientacao() {
     return CfgLer("Geral", "hudOrientacao", "horizontal")
 }
 
+; Fechar a tela fecha também a prévia da contagem do Moomoo Milk.
 AbrirConfigGeral() {
-    _GCfg_Abrir(288, 558, _DesenharConfigGeral)
+    _GCfg_Abrir(288, 734, _DesenharConfigGeral, FecharPreviewContador)
 }
 
 ; ── Tamanho da interface (HUD + telas de config) ──
@@ -151,24 +152,43 @@ _DesenharConfigGeral(g, w, h, hoverId) {
 
     ; Tecla de pânico: desliga todos os macros e para o que estiver
     ; rodando (combo, cooldown) — ver DesligarTodosMacros.
-    _GCfg_Field(g, boxes, "panico", col2, y, colW, "TECLA DE PÂNICO", _ComboDisplay(CfgLer("Geral", "teclaPanico", "N/A")),
+    _GCfg_CampoTecla(g, boxes, "panico", col2, y, colW, "TECLA DE PÂNICO", "Geral", "teclaPanico",
         (*) => (CapturarCombo("Geral", "teclaPanico", 0, "TECLA DE PÂNICO"), _GCfg_Redraw()), hoverId)
     y += 44 + 8
 
-    faVal := CfgLer("Geral", "fullAttack", "N/A")
-    _GCfg_Field(g, boxes, "fa", pad, y, colW, "FULL ATTACK", StrUpper(faVal),
+    _GCfg_CampoTecla(g, boxes, "fa", pad, y, colW, "FULL ATTACK", "Geral", "fullAttack",
         (*) => (CapturarTecla("Geral", "fullAttack", 0, "FULL ATTACK"), _GCfg_Redraw()), hoverId)
 
-    fdVal := CfgLer("Geral", "fullDefense", "N/A")
-    _GCfg_Field(g, boxes, "fd", col2, y, colW, "FULL DEFENSE", StrUpper(fdVal),
+    _GCfg_CampoTecla(g, boxes, "fd", col2, y, colW, "FULL DEFENSE", "Geral", "fullDefense",
         (*) => (CapturarTecla("Geral", "fullDefense", 0, "FULL DEFENSE"), _GCfg_Redraw()), hoverId)
     y += 44 + 8
 
     ; Tecla Pokestop do jogo — a Rotação a aperta logo depois de soltar o
     ; pokémon nos passos com STOP ligado. Também editável na tela da Rotação.
-    _GCfg_Field(g, boxes, "pokestop", pad, y, w - pad*2, "TECLA POKESTOP (ROTAÇÃO)", StrUpper(GetTeclaPokestop()),
-        (*) => (CapturarTecla("Geral", "teclaPokestop", 0, "POKESTOP"), _GCfg_Redraw()), hoverId)
+    _GCfg_CampoTecla(g, boxes, "pokestop", pad, y, w - pad*2, "TECLA POKESTOP (ROTAÇÃO)", "Geral", "teclaPokestop",
+        (*) => (CapturarTecla("Geral", "teclaPokestop", 0, "POKESTOP"), _GCfg_Redraw()), hoverId, "POKESTOP")
     y += 44 + 8
+
+    ; ── Moomoo Milk: contagem de 30 s na tela ao apertar a tecla do item
+    ; no jogo (macros\moomoo.ahk). A tecla continua chegando ao jogo.
+    Gdip_DrawText(g, "MOOMOO MILK (COOLDOWN 30s)", 9, true, Gdip_Argb(255, T()["MUTED"]), pad, y, w - pad*2, 14, false)
+    y += 20
+    _GCfg_Toggle(g, boxes, "moomoo", pad, y, colW, "MOSTRAR NA TELA", "SIM", "NÃO", GetMoomooAtivo(),
+        (*) => SalvarCfg("Geral", "moomooAtivo", "true"),
+        (*) => (SalvarCfg("Geral", "moomooAtivo", "false"), MoomooParar()), hoverId)
+    _GCfg_CampoTecla(g, boxes, "moomooTecla", col2, y, colW, "TECLA DO ITEM", "Geral", "teclaMoomoo",
+        (*) => (CapturarCombo("Geral", "teclaMoomoo", 0, "MOOMOO MILK"), _GCfg_Redraw()), hoverId, "MOOMOO MILK")
+    y += 44 + 8
+    _GCfg_Toggle(g, boxes, "moomooTam", pad, y, colW, "CONTAGEM", "NORMAL", "COMPACTA",
+        CfgLer("Geral", "moomooCompacta", "false") != "true",
+        (*) => (SalvarCfg("Geral", "moomooCompacta", "false"), _ContadorPrevDesenhar()),
+        (*) => (SalvarCfg("Geral", "moomooCompacta", "true"), _ContadorPrevDesenhar()), hoverId)
+    _GCfg_Field(g, boxes, "moomooPos", col2, y, colW, "POSIÇÃO", ContadorPosTexto("moomoo"),
+        (*) => AlternarPreviewContador("moomoo"), hoverId)
+    y += 44 + 8
+    ; Só mostra a contagem quando faltar até este tempo (30 = sempre).
+    y += _GCfg_Slider(g, boxes, "moomooMostrar", pad, y, w - pad*2, "APARECER NOS ÚLTIMOS", GetMoomooMostrar(),
+        1, MOOMOO_MS // 1000, 1, "s", (v) => SalvarCfg("Geral", "moomooMostrar", v), hoverId) + 8
 
     Gdip_DrawText(g, "MACROS EXIBIDOS NA INTERFACE", 9, true, Gdip_Argb(255, T()["MUTED"]), pad, y, w - pad*2, 14, false)
     y += 20
